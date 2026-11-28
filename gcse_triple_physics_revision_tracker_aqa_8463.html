@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GCSE Triple Physics (AQA 8463) — Spaced-Repetition Tracker</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              bg: '#09090b',
+              card: '#0f1115',
+              elevated: '#14171d',
+              border: '#1f222a',
+              borderHover: '#2e333f',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+
+    /* Glowing RAG dots */
+    .rag-dot {
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+    }
+    .rag-dot:hover {
+      transform: scale(1.18);
+    }
+    .rag-red-active {
+      background-color: #ef4444;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.75);
+      border-color: #fca5a5;
+    }
+    .rag-amber-active {
+      background-color: #f59e0b;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.75);
+      border-color: #fcd34d;
+    }
+    .rag-green-active {
+      background-color: #10b981;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.75);
+      border-color: #6ee7b7;
+    }
+
+    /* Subtle pulse for due items */
+    @keyframes subtleFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-drawer {
+      animation: subtleFadeIn 0.16s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#09090b] text-zinc-100 selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Sticky Obsidian Header -->
+  <header class="sticky top-0 z-30 bg-[#09090b]/90 backdrop-blur-md border-b border-[#1f222a]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#0f1115] border border-[#1f222a] flex items-center justify-center shrink-0 text-sky-400">
+          <i data-lucide="atom" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-semibold tracking-tight text-zinc-100 truncate">
+              GCSE Triple Physics
+            </h1>
+            <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#0f1115] border border-[#1f222a] text-zinc-400 shrink-0">
+              AQA 8463
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-500 hidden sm:block truncate">
+            Spaced-Repetition Specification Tracker &amp; Mistake Log
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="toggleGuideBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#0f1115] hover:bg-[#161920] text-zinc-300 border border-[#1f222a] transition-colors"
+          title="Toggle How to Use Guide"
+        >
+          <i data-lucide="help-circle" class="w-3.5 h-3.5 text-zinc-400"></i>
+          <span class="hidden sm:inline">Guide</span>
+        </button>
+
+        <button
+          id="openFocusModalBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition-colors"
+        >
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span>Focus Queue</span>
+          <span id="headerDueBadge" class="font-mono tabular-nums text-[11px] px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-200 hidden">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Collapsible 3-Card How to Use Guide -->
+    <section id="howToUsePanel" class="rounded-xl bg-[#0f1115] border border-[#1f222a] p-4 sm:p-5 transition-all">
+      <div class="flex items-center justify-between gap-2 mb-3.5">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-sky-400"></i>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">How to Use Spaced-Repetition Physics</h2>
+        </div>
+        <button
+          id="dismissGuideBtn"
+          type="button"
+          class="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-200 px-2 py-1 rounded-md hover:bg-zinc-800/60 transition-colors"
+        >
+          <span>Hide guide</span>
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Card 1 -->
+        <div class="rounded-lg bg-[#09090b] border border-[#1f222a] p-3.5 space-y-1.5">
+          <div class="flex items-center gap-2 text-xs font-semibold text-zinc-200">
+            <span class="font-mono text-[11px] w-5 h-5 rounded bg-zinc-900 border border-[#1f222a] flex items-center justify-center text-sky-400">1</span>
+            <span>Rate Confidence with RAG Dots</span>
+          </div>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            After active recall or past-paper questions, click <span class="text-red-400 font-medium">Red</span> (Hard: +1d), <span class="text-amber-400 font-medium">Amber</span> (Okay: +3d / 1.5×), or <span class="text-emerald-400 font-medium">Green</span> (Confident: 3d → 7d → 14d → 30d → 60d) to schedule your next review automatically.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="rounded-lg bg-[#09090b] border border-[#1f222a] p-3.5 space-y-1.5">
+          <div class="flex items-center gap-2 text-xs font-semibold text-zinc-200">
+            <span class="font-mono text-[11px] w-5 h-5 rounded bg-zinc-900 border border-[#1f222a] flex items-center justify-center text-sky-400">2</span>
+            <span>Log Equations &amp; Mistake Notes</span>
+          </div>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            Click any topic row to open its inline drawer. Read the AQA examiner tip (unit traps, required practicals, triple-only content) and save personal mistake notes—searchable anytime from the filter bar.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="rounded-lg bg-[#09090b] border border-[#1f222a] p-3.5 space-y-1.5">
+          <div class="flex items-center gap-2 text-xs font-semibold text-zinc-200">
+            <span class="font-mono text-[11px] w-5 h-5 rounded bg-zinc-900 border border-[#1f222a] flex items-center justify-center text-sky-400">3</span>
+            <span>Drill with Focus Queue</span>
+          </div>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            Launch <span class="text-zinc-200 font-medium">Focus Queue</span> to work through <span class="font-mono text-[11px] text-amber-300">DUE TODAY</span> topics or your weakest Red/Amber topics filtered by Paper 1, Paper 2, or Grade 8–9 stretch targets.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overview Dashboard Card -->
+    <section class="rounded-xl bg-[#0f1115] border border-[#1f222a] p-4 sm:p-5 space-y-4">
+      <!-- Top Metrics Row -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-baseline gap-3">
+          <span id="overallPercent" class="font-mono tabular-nums text-3xl sm:text-4xl font-bold tracking-tight text-zinc-100">0%</span>
+          <div class="text-xs text-zinc-400">
+            <span id="overallFraction" class="font-mono tabular-nums text-zinc-200 font-medium">0 / 42</span>
+            <span>topics revised</span>
+          </div>
+        </div>
+
+        <!-- Due Today Counter Badge & Data Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="dueCounterBadge"
+            type="button"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#09090b] hover:bg-zinc-900 border border-[#1f222a] transition-colors"
+            title="Filter to topics due today or overdue"
+          >
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span class="text-zinc-300">Due Today:</span>
+            <span id="dueTodayCount" class="font-mono tabular-nums font-semibold text-amber-300">0</span>
+          </button>
+
+          <div class="flex items-center gap-1.5">
+            <button
+              id="exportJsonBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#09090b] hover:bg-zinc-900 text-zinc-300 border border-[#1f222a] transition-colors"
+              title="Export backup JSON"
+            >
+              <i data-lucide="download" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span class="hidden sm:inline">Export</span>
+            </button>
+
+            <label
+              for="importJsonInput"
+              class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#09090b] hover:bg-zinc-900 text-zinc-300 border border-[#1f222a] transition-colors"
+              title="Import backup JSON"
+            >
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span class="hidden sm:inline">Import</span>
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+
+            <button
+              id="resetProgressBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#09090b] hover:bg-red-950/40 text-zinc-400 hover:text-red-300 border border-[#1f222a] hover:border-red-900/50 transition-colors"
+              title="Reset all progress"
+            >
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Reset</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thin Segmented RAG Progress Line -->
+      <div class="space-y-1.5">
+        <div class="w-full h-2 rounded-full bg-[#09090b] border border-[#1f222a] overflow-hidden flex">
+          <div id="barGreen" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          <div id="barAmber" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+          <div id="barRed" class="h-full bg-red-500 transition-all duration-300" style="width: 0%"></div>
+          <div id="barUnrated" class="h-full bg-zinc-700 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 font-mono tabular-nums">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Green: <span id="statGreen" class="text-zinc-300">0</span></span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Amber: <span id="statAmber" class="text-zinc-300">0</span></span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500"></span>Red: <span id="statRed" class="text-zinc-300">0</span></span>
+          </div>
+          <span>New / Unrevised: <span id="statNew" class="text-zinc-300">42</span></span>
+        </div>
+      </div>
+
+      <!-- Filter Pills Row -->
+      <div class="pt-1 border-t border-[#1f222a] flex flex-wrap items-center gap-1.5" id="statusFilterPills">
+        <button type="button" data-filter="all" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5">
+          <span>All</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80" id="pillCountAll">42</span>
+        </button>
+        <button type="button" data-filter="due" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5">
+          <span>Due</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80" id="pillCountDue">0</span>
+        </button>
+        <button type="button" data-filter="red" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+          <span>Red</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80" id="pillCountRed">0</span>
+        </button>
+        <button type="button" data-filter="amber" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          <span>Amber</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80" id="pillCountAmber">0</span>
+        </button>
+        <button type="button" data-filter="green" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Green</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80" id="pillCountGreen">0</span>
+        </button>
+        <button type="button" data-filter="new" class="filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5">
+          <span>New</span>
+          <span class="font-mono tabular-nums text-[11px] opacity-80" id="pillCountNew">42</span>
+        </button>
+      </div>
+
+      <!-- Search & Dropdown Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+        <!-- Search Input -->
+        <div class="sm:col-span-5 relative">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search topics, equations, tips, or notes..."
+            class="w-full pl-8 pr-8 py-1.5 rounded-lg text-xs bg-[#09090b] border border-[#1f222a] text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-sky-500/60 transition-colors"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+            title="Clear search"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Grade Band / Paper Dropdown -->
+        <div class="sm:col-span-3">
+          <select
+            id="gradePaperFilter"
+            class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-[#09090b] border border-[#1f222a] text-zinc-200 focus:outline-none focus:border-sky-500/60 transition-colors"
+          >
+            <option value="all">All Grades &amp; Papers</option>
+            <option value="Paper 1">Paper 1 (Strands 1–4)</option>
+            <option value="Paper 2">Paper 2 (Strands 5–8)</option>
+            <option value="G1-3">Grade 1–3 (Foundation Core)</option>
+            <option value="G4-5">Grade 4–5 (Standard)</option>
+            <option value="G6-7">Grade 6–7 (Higher)</option>
+            <option value="G8-9">Grade 8–9 (Stretch &amp; Challenge)</option>
+            <option value="triple">Triple-Only Topics (8463)</option>
+          </select>
+        </div>
+
+        <!-- Strand Dropdown -->
+        <div class="sm:col-span-2">
+          <select
+            id="strandFilter"
+            class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-[#09090b] border border-[#1f222a] text-zinc-200 focus:outline-none focus:border-sky-500/60 transition-colors"
+          >
+            <option value="all">All 8 Strands</option>
+          </select>
+        </div>
+
+        <!-- Collapse / Expand All Button -->
+        <div class="sm:col-span-2">
+          <button
+            id="collapseExpandAllBtn"
+            type="button"
+            class="w-full h-full px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#09090b] hover:bg-zinc-900 border border-[#1f222a] text-zinc-300 transition-colors flex items-center justify-center gap-1.5"
+          >
+            <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <span id="collapseExpandLabel">Collapse All</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Strands & Topics Container -->
+    <section id="syllabusContainer" class="space-y-4 pb-12">
+      <!-- Populated dynamically by JS -->
+    </section>
+
+  </main>
+
+  <!-- Focus Queue Modal -->
+  <div id="focusModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-xl bg-[#0f1115] border border-[#1f222a] overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b border-[#1f222a] flex flex-wrap items-center justify-between gap-2 bg-[#09090b]">
+        <div class="flex items-center gap-2">
+          <i data-lucide="zap" class="w-4 h-4 text-sky-400"></i>
+          <h3 class="text-sm font-semibold text-zinc-100">Focus Queue</h3>
+          <span id="focusQueueCountBadge" class="font-mono tabular-nums text-[11px] px-2 py-0.5 rounded bg-[#0f1115] border border-[#1f222a] text-zinc-400">
+            0 left
+          </span>
+        </div>
+
+        <button id="closeFocusModalBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70 transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Mode & Scope Controls -->
+      <div class="px-5 py-3 border-b border-[#1f222a] bg-[#0f1115] flex flex-wrap items-center justify-between gap-2.5">
+        <div class="inline-flex rounded-lg bg-[#09090b] p-0.5 border border-[#1f222a]">
+          <button
+            id="focusModeDueBtn"
+            type="button"
+            class="px-3 py-1 rounded-md text-xs font-medium transition-colors"
+          >
+            Due Queue
+          </button>
+          <button
+            id="focusModeWeakestBtn"
+            type="button"
+            class="px-3 py-1 rounded-md text-xs font-medium transition-colors"
+          >
+            Weakest RAG
+          </button>
+        </div>
+
+        <select
+          id="focusScopeFilter"
+          class="px-2.5 py-1.5 rounded-lg text-xs bg-[#09090b] border border-[#1f222a] text-zinc-200 focus:outline-none focus:border-sky-500/60"
+        >
+          <option value="all">All Grades &amp; Papers</option>
+          <option value="Paper 1">Paper 1 (Topics 1–4)</option>
+          <option value="Paper 2">Paper 2 (Topics 5–8)</option>
+          <option value="G1-3">Grade 1–3</option>
+          <option value="G4-5">Grade 4–5</option>
+          <option value="G6-7">Grade 6–7</option>
+          <option value="G8-9">Grade 8–9</option>
+          <option value="triple">Triple-Only Topics</option>
+        </select>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="focusModalBody" class="p-5 overflow-y-auto space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal (Replaces native confirm/alert) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-xl bg-[#0f1115] border border-[#1f222a] p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div id="confirmIconBox" class="w-9 h-9 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-center shrink-0 text-red-400">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+        </div>
+        <div class="space-y-1">
+          <h3 id="confirmTitle" class="text-sm font-semibold text-zinc-100">Confirm Action</h3>
+          <p id="confirmMessage" class="text-xs text-zinc-400 leading-relaxed">Are you sure you want to proceed?</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#1f222a]">
+        <button
+          id="confirmCancelBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#09090b] hover:bg-zinc-900 text-zinc-300 border border-[#1f222a] transition-colors"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirmProceedBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 transition-colors"
+        >
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="px-3.5 py-2 rounded-lg bg-[#14171d] border border-[#2e333f] text-xs font-medium text-zinc-200 flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+      <span id="toastText">Saved</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * AQA GCSE Triple Physics (8463) Complete Specification Data
+     * 8 Strands, 42 Core Topics
+     */
+    const SYLLABUS_DATA = [
+      {
+        strandId: "s1",
+        strandNumber: 1,
+        strandTitle: "Energy",
+        paper: "Paper 1",
+        topics: [
+          {
+            id: "p1-1",
+            title: "Energy Stores & Systems",
+            paper: "Paper 1",
+            grade: "G1–3",
+            minGrade: 1,
+            maxGrade: 3,
+            isTripleOnly: false,
+            keyTip: "Name the 8 stores (kinetic, gravitational potential, elastic potential, thermal, chemical, nuclear, magnetic, electrostatic) and 4 pathways (mechanical, electrical, heating, radiation). Recall: Ek = ½mv², Ee = ½ke², Ep = mgh."
+          },
+          {
+            id: "p1-2",
+            title: "Conservation & Efficiency",
+            paper: "Paper 1",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "Efficiency = useful output energy transfer ÷ total input energy transfer (or useful power ÷ total power). Express as a decimal (≤ 1) or percentage (≤ 100%) — never > 100%!"
+          },
+          {
+            id: "p1-3",
+            title: "Thermal Conductivity & Insulation",
+            paper: "Paper 1",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "Required Practical (Triple): Investigate thermal insulators by measuring cooling curves of hot water. Rate of cooling depends on wall thickness and thermal conductivity (lower k = better insulator)."
+          },
+          {
+            id: "p1-4",
+            title: "Specific Heat Capacity",
+            paper: "Paper 1",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: false,
+            keyTip: "ΔE = m c Δθ (given on equation sheet). In the Required Practical, wrap the metal block in insulation and use a joulemeter (or V × I × t) to minimise thermal energy lost to surroundings."
+          },
+          {
+            id: "p1-5",
+            title: "National & Global Energy Resources",
+            paper: "Paper 1",
+            grade: "G1–3",
+            minGrade: 1,
+            maxGrade: 3,
+            isTripleOnly: false,
+            keyTip: "Distinguish between 'renewable' (replenished as fast as it is used) and 'reliable' (available on demand, e.g., gas, nuclear, hydroelectric vs intermittent wind/solar)."
+          }
+        ]
+      },
+      {
+        strandId: "s2",
+        strandNumber: 2,
+        strandTitle: "Electricity",
+        paper: "Paper 1",
+        topics: [
+          {
+            id: "p2-1",
+            title: "Circuit Symbols & Charge/Current",
+            paper: "Paper 1",
+            grade: "G1–3",
+            minGrade: 1,
+            maxGrade: 3,
+            isTripleOnly: false,
+            keyTip: "Q = I t (Charge in Coulombs C = Current in A × time in s). Remember: current is the same everywhere in a single closed loop, and conventional current flows from + to −."
+          },
+          {
+            id: "p2-2",
+            title: "Resistance, V=IR & I-V Characteristics",
+            paper: "Paper 1",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "Know the 3 I–V graphs: Ohmic resistor (straight line through origin at constant T), filament lamp (S-curve; resistance increases as filament heats up), diode (conducts in one direction only above ~0.6 V)."
+          },
+          {
+            id: "p2-3",
+            title: "Series & Parallel Circuits",
+            paper: "Paper 1",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "Series: R_total = R1 + R2, V_total = V1 + V2, I is constant. Parallel: V is identical across branches, I_total = I1 + I2, and adding resistors in parallel ALWAYS reduces total resistance."
+          },
+          {
+            id: "p2-4",
+            title: "Domestic Uses, Mains & Plugs",
+            paper: "Paper 1",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "UK mains: AC at 230 V, 50 Hz. Three-core cable: Live (brown, 230 V, connected to fuse & switch), Neutral (blue, ~0 V, completes circuit), Earth (green/yellow, 0 V, safety wire for metal casings)."
+          },
+          {
+            id: "p2-5",
+            title: "Power & The National Grid",
+            paper: "Paper 1",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: false,
+            keyTip: "P = V I and P = I² R. Step-up transformers increase potential difference to ~400 kV so current I is low, drastically cutting I²R resistive heating losses in transmission cables."
+          },
+          {
+            id: "p2-6",
+            title: "Static Electricity & Electric Fields",
+            paper: "Paper 1",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: Only negatively charged electrons transfer by friction — NEVER say positive protons move! Radial electric field lines point away from + charges and toward − charges."
+          }
+        ]
+      },
+      {
+        strandId: "s3",
+        strandNumber: 3,
+        strandTitle: "Particle Model of Matter",
+        paper: "Paper 1",
+        topics: [
+          {
+            id: "p3-1",
+            title: "Density of Materials",
+            paper: "Paper 1",
+            grade: "G1–3",
+            minGrade: 1,
+            maxGrade: 3,
+            isTripleOnly: false,
+            keyTip: "ρ = m / V. Convert cm³ to m³ carefully (1 m³ = 1,000,000 cm³). Required Practical: use a Eureka (displacement) can + measuring cylinder at eye level to find the volume of irregular solids."
+          },
+          {
+            id: "p3-2",
+            title: "Changes of State & Internal Energy",
+            paper: "Paper 1",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "Internal energy = total kinetic energy + potential energy of all particles. During a change of state, temperature stays flat because energy increases particle potential energy, breaking intermolecular bonds."
+          },
+          {
+            id: "p3-3",
+            title: "Specific Latent Heat",
+            paper: "Paper 1",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: false,
+            keyTip: "E = m L. Latent heat of fusion = solid ↔ liquid; latent heat of vaporisation = liquid ↔ gas (much larger because particles must completely overcome intermolecular forces)."
+          },
+          {
+            id: "p3-4",
+            title: "Particle Motion & Pressure in Gases",
+            paper: "Paper 1",
+            grade: "G8–9",
+            minGrade: 8,
+            maxGrade: 9,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: p V = constant (Boyle's Law at fixed temperature). Doing work on a gas (e.g., pumping a bicycle tyre) transfers energy to the kinetic store of gas particles, raising temperature."
+          }
+        ]
+      },
+      {
+        strandId: "s4",
+        strandNumber: 4,
+        strandTitle: "Atomic Structure",
+        paper: "Paper 1",
+        topics: [
+          {
+            id: "p4-1",
+            title: "Atoms, Isotopes & Nuclear Model",
+            paper: "Paper 1",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "Alpha-scattering observations: most α passed straight through (atom is mostly empty space), small deflections (positive nucleus), very few bounced straight back (nucleus is tiny and dense)."
+          },
+          {
+            id: "p4-2",
+            title: "Radioactive Decay & Nuclear Equations",
+            paper: "Paper 1",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "Alpha (⁴₂He): mass number −4, atomic number −2. Beta (⁰₋₁e): neutron turns into proton + electron, so mass number stays unchanged and atomic number +1. Gamma (γ): no change to mass or charge."
+          },
+          {
+            id: "p4-3",
+            title: "Half-Life & Contamination vs Irradiation",
+            paper: "Paper 1",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: false,
+            keyTip: "Irradiation = exposure to radiation (object does NOT become radioactive). Contamination = unwanted radioactive atoms on/in an object (continues emitting radiation until decayed). Remember to subtract background count!"
+          },
+          {
+            id: "p4-4",
+            title: "Background Radiation & Uses in Medicine",
+            paper: "Paper 1",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: Medical tracers (e.g. Technetium-99m) must emit gamma (escapes body to detector, weakly ionising) and have a short half-life (hours) so patient exposure is minimised."
+          },
+          {
+            id: "p4-5",
+            title: "Nuclear Fission & Fusion",
+            paper: "Paper 1",
+            grade: "G8–9",
+            minGrade: 8,
+            maxGrade: 9,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: Fission = large unstable nucleus (U-235 / Pu-239) absorbs a neutron and splits into two daughter nuclei + 2–3 neutrons + gamma/kinetic energy. Fusion = two light nuclei join at extreme T & P to overcome electrostatic repulsion."
+          }
+        ]
+      },
+      {
+        strandId: "s5",
+        strandNumber: 5,
+        strandTitle: "Forces",
+        paper: "Paper 2",
+        topics: [
+          {
+            id: "p5-1",
+            title: "Scalars, Vectors & Contact/Non-Contact Forces",
+            paper: "Paper 2",
+            grade: "G1–3",
+            minGrade: 1,
+            maxGrade: 3,
+            isTripleOnly: false,
+            keyTip: "Vectors have magnitude AND direction (force, velocity, displacement, acceleration, momentum). Non-contact forces: gravitational, electrostatic, magnetic."
+          },
+          {
+            id: "p5-2",
+            title: "Gravity, Work Done & Elasticity",
+            paper: "Paper 2",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "W = m g (Weight in N, mass in kg). Work done W = F s (1 J = 1 N m). Hooke's Law: F = k e applies only up to the limit of proportionality."
+          },
+          {
+            id: "p5-3",
+            title: "Moments, Levers & Gears",
+            paper: "Paper 2",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: Moment M = F d (in N m), where d is the PERPENDICULAR distance from the pivot to the line of action of the force. In equilibrium: total clockwise moment = total anticlockwise moment."
+          },
+          {
+            id: "p5-4",
+            title: "Pressure in Fluids & Atmospheric Pressure",
+            paper: "Paper 2",
+            grade: "G8–9",
+            minGrade: 8,
+            maxGrade: 9,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: p = F / A and liquid column pressure p = h ρ g. Upthrust equals the weight of fluid displaced; an object floats if its average density is less than or equal to the fluid's density."
+          },
+          {
+            id: "p5-5",
+            title: "Distance, Displacement, Speed & Velocity",
+            paper: "Paper 2",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "Circular motion at constant speed STILL has changing velocity because direction is continuously changing — therefore there is a centripetal acceleration and resultant force toward the centre."
+          },
+          {
+            id: "p5-6",
+            title: "Acceleration, Graphs & Terminal Velocity",
+            paper: "Paper 2",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: false,
+            keyTip: "v² − u² = 2 a s. Velocity–time graph: gradient = acceleration, area under graph = distance travelled. Terminal velocity occurs when upward drag/air resistance equals downward weight (resultant force = 0)."
+          },
+          {
+            id: "p5-7",
+            title: "Newton's Laws & Stopping Distances",
+            paper: "Paper 2",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "Stopping distance = thinking distance + braking distance. Doubling speed doubles thinking distance (∝ v) but QUADRUPLES braking distance (∝ v² because Ek = ½mv²)."
+          },
+          {
+            id: "p5-8",
+            title: "Momentum & Conservation of Momentum",
+            paper: "Paper 2",
+            grade: "G8–9",
+            minGrade: 8,
+            maxGrade: 9,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: p = m v (kg m/s) and F = mΔv / Δt. Safety features (airbags, crumple zones, seatbelts) increase collision time Δt, reducing the rate of change of momentum and thus force F."
+          }
+        ]
+      },
+      {
+        strandId: "s6",
+        strandNumber: 6,
+        strandTitle: "Waves",
+        paper: "Paper 2",
+        topics: [
+          {
+            id: "p6-1",
+            title: "Transverse & Longitudinal Wave Properties",
+            paper: "Paper 2",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "v = f λ and T = 1 / f. Longitudinal waves (sound, P-waves) have oscillations parallel to energy transfer with compressions & rarefactions. Transverse waves oscillate perpendicular to energy transfer."
+          },
+          {
+            id: "p6-2",
+            title: "Reflection, Refraction & Sound/Ultrasound",
+            paper: "Paper 2",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: When light enters an optically denser medium (air → glass), wave speed and wavelength decrease, frequency stays constant, and ray bends TOWARD the normal. For echo/ultrasound depth: s = ½ v t."
+          },
+          {
+            id: "p6-3",
+            title: "Electromagnetic Spectrum & Uses",
+            paper: "Paper 2",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "Order of increasing frequency & decreasing wavelength: Radio, Microwave, Infrared, Visible, Ultraviolet, X-ray, Gamma. All travel at 3.0 × 10⁸ m/s in a vacuum."
+          },
+          {
+            id: "p6-4",
+            title: "Lenses & Ray Diagrams",
+            paper: "Paper 2",
+            grade: "G8–9",
+            minGrade: 8,
+            maxGrade: 9,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: Magnification = image height ÷ object height (no units). Concave (diverging) lenses ALWAYS produce a virtual, upright, diminished image. Convex lenses produce virtual images only when object distance < focal length f."
+          },
+          {
+            id: "p6-5",
+            title: "Visible Light, Colour & Black Body Radiation",
+            paper: "Paper 2",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: A perfect black body absorbs all incident radiation (reflects/transmits none) and is the best possible emitter. Earth's temperature depends on balance between absorbed solar radiation and emitted IR."
+          },
+          {
+            id: "p6-6",
+            title: "Seismic Waves & Earth's Structure",
+            paper: "Paper 2",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: P-waves are longitudinal and travel through solids & liquids; S-waves are transverse and CANNOT travel through liquids — proving Earth has a liquid outer core (S-wave shadow zone)."
+          }
+        ]
+      },
+      {
+        strandId: "s7",
+        strandNumber: 7,
+        strandTitle: "Magnetism & Electromagnetism",
+        paper: "Paper 2",
+        topics: [
+          {
+            id: "p7-1",
+            title: "Permanent & Induced Magnets & Fields",
+            paper: "Paper 2",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: false,
+            keyTip: "Magnetic field lines ALWAYS point from North to South. Inside a solenoid, the field is strong and uniform; adding a soft iron core creates an electromagnet because iron is easily magnetised and demagnetised."
+          },
+          {
+            id: "p7-2",
+            title: "The Motor Effect & Fleming's Left-Hand Rule",
+            paper: "Paper 2",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: false,
+            keyTip: "F = B I l (when wire is perpendicular to B; if parallel, F = 0). Fleming's Left-Hand Rule: thuMb = Motion/Force, First finger = Field (N→S), seCond finger = Conventional Current (+→−)."
+          },
+          {
+            id: "p7-3",
+            title: "Loudspeakers & Headphones",
+            paper: "Paper 2",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: Alternating current in the coil experiences a changing force in the permanent magnet's field, making the cone vibrate at the current's frequency to generate longitudinal sound waves."
+          },
+          {
+            id: "p7-4",
+            title: "Induced Potential, Generators & Transformers",
+            paper: "Paper 2",
+            grade: "G8–9",
+            minGrade: 8,
+            maxGrade: 9,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: Alternator uses slip rings (outputs AC); Dynamo uses a split-ring commutator (outputs pulsating DC). Transformer equations: Vp/Vs = Np/Ns and Vp Ip = Vs Is (100% efficiency, AC only)."
+          }
+        ]
+      },
+      {
+        strandId: "s8",
+        strandNumber: 8,
+        strandTitle: "Space Physics",
+        paper: "Paper 2",
+        topics: [
+          {
+            id: "p8-1",
+            title: "Our Solar System & Orbital Motion",
+            paper: "Paper 2",
+            grade: "G4–5",
+            minGrade: 4,
+            maxGrade: 5,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: My Very Easy Method Just Speeds Up Naming (Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune). Gravity provides the centripetal force keeping planets, moons, and satellites in orbit."
+          },
+          {
+            id: "p8-2",
+            title: "Life Cycle of a Star",
+            paper: "Paper 2",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: Nebula → Protostar → Main Sequence (outward fusion radiation pressure balances inward gravity). Sun-sized: Red Giant → White Dwarf → Black Dwarf. Massive star: Red Supergiant → Supernova → Neutron Star or Black Hole. Elements heavier than iron are formed ONLY in supernovae."
+          },
+          {
+            id: "p8-3",
+            title: "Red-Shift & The Big Bang Theory",
+            paper: "Paper 2",
+            grade: "G6–7",
+            minGrade: 6,
+            maxGrade: 7,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: Light from distant galaxies is shifted toward the red (longer wavelength) end of the spectrum. Further galaxies have greater red-shift and move away faster, proving the universe is expanding from a hot, dense initial state."
+          },
+          {
+            id: "p8-4",
+            title: "Dark Matter, Dark Energy & Circular Orbits",
+            paper: "Paper 2",
+            grade: "G8–9",
+            minGrade: 8,
+            maxGrade: 9,
+            isTripleOnly: true,
+            keyTip: "TRIPLE ONLY: For a stable circular orbit, if orbital speed increases, the radius of orbit MUST decrease. Since 1998, observations of distant supernovae show cosmic expansion is accelerating, attributed to dark energy."
+          }
+        ]
+      }
+    ];
+
+    // Flatten topics for fast lookup
+    const ALL_TOPICS = SYLLABUS_DATA.flatMap(strand =>
+      strand.topics.map(topic => ({
+        ...topic,
+        strandId: strand.strandId,
+        strandNumber: strand.strandNumber,
+        strandTitle: strand.strandTitle
+      }))
+    );
+
+    const STORAGE_KEY = "gcse_triple_physics_tracker_v1";
+
+    // Spaced-Repetition Ladder for Green (Confident)
+    const GREEN_LADDER = [3, 7, 14, 30, 60];
+
+    // Application State
+    let appState = {
+      topics: {}, // { [topicId]: { completed: boolean, rag: 'red'|'amber'|'green'|null, reviewCount: number, interval: number, lastRevised: string|null, nextReview: string|null, notes: string } }
+      collapsedStrands: {}, // { [strandId]: boolean }
+      guideOpen: true,
+      filters: {
+        status: "all", // 'all' | 'due' | 'red' | 'amber' | 'green' | 'new'
+        search: "",
+        gradePaper: "all", // 'all' | 'Paper 1' | 'Paper 2' | 'G1-3' | 'G4-5' | 'G6-7' | 'G8-9' | 'triple'
+        strand: "all"
+      },
+      expandedDrawers: {}, // { [topicId]: boolean }
+      focusModal: {
+        open: false,
+        mode: "due", // 'due' | 'weakest'
+        scope: "all",
+        currentTopicId: null,
+        skippedIds: []
+      }
+    };
+
+    /**
+     * Date Utility Functions (Local YYYY-MM-DD calendar days for exact spaced repetition)
+     */
+    function getTodayDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateStr(dateStr) {
+      if (!dateStr) return null;
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDaysToDateStr(dateStr, days) {
+      const dt = parseDateStr(dateStr);
+      dt.setDate(dt.getDate() + days);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function diffDaysFromToday(targetDateStr) {
+      if (!targetDateStr) return null;
+      const today = parseDateStr(getTodayDateStr());
+      const target = parseDateStr(targetDateStr);
+      const msPerDay = 24 * 60 * 60 * 1000;
+      return Math.round((target - today) / msPerDay);
+    }
+
+    /**
+     * Spaced-Repetition Interval Calculation
+     */
+    function calculateNextInterval(topicState, rating) {
+      const currentInterval = topicState.interval || 0;
+      if (rating === "red") {
+        return 1;
+      }
+      if (rating === "amber") {
+        if (currentInterval <= 1) return 3;
+        return Math.max(3, Math.round(currentInterval * 1.5));
+      }
+      if (rating === "green") {
+        // Advance along the ladder: 3 -> 7 -> 14 -> 30 -> 60
+        for (let i = 0; i < GREEN_LADDER.length; i++) {
+          if (currentInterval < GREEN_LADDER[i]) {
+            return GREEN_LADDER[i];
+          }
+        }
+        return 60;
+      }
+      return 1;
+    }
+
+    function getTopicState(topicId) {
+      if (!appState.topics[topicId]) {
+        appState.topics[topicId] = {
+          completed: false,
+          rag: null,
+          reviewCount: 0,
+          interval: 0,
+          lastRevised: null,
+          nextReview: null,
+          notes: ""
+        };
+      }
+      return appState.topics[topicId];
+    }
+
+    function isTopicDue(topicState) {
+      if (!topicState.nextReview) return false;
+      const diff = diffDaysFromToday(topicState.nextReview);
+      return diff !== null && diff <= 0;
+    }
+
+    function getDuePillInfo(topicState) {
+      if (!topicState.nextReview || topicState.reviewCount === 0) {
+        return {
+          label: "NEW",
+          classes: "bg-zinc-900 text-zinc-400 border-[#1f222a]"
+        };
+      }
+      const diff = diffDaysFromToday(topicState.nextReview);
+      if (diff < 0) {
+        return {
+          label: `OVERDUE ${Math.abs(diff)}d`,
+          classes: "bg-red-500/15 text-red-300 border-red-500/35"
+        };
+      }
+      if (diff === 0) {
+        return {
+          label: "DUE TODAY",
+          classes: "bg-amber-500/15 text-amber-300 border-amber-500/35"
+        };
+      }
+      return {
+        label: `IN ${diff}d`,
+        classes: "bg-emerald-500/10 text-emerald-300 border-emerald-500/25"
+      };
+    }
+
+    /**
+     * Persistence
+     */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            appState.topics = parsed.topics || {};
+            appState.collapsedStrands = parsed.collapsedStrands || {};
+            if (typeof parsed.guideOpen === "boolean") {
+              appState.guideOpen = parsed.guideOpen;
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load state from localStorage:", err);
+      }
+    }
+
+    function saveState() {
+      try {
+        const payload = {
+          version: 1,
+          updatedAt: new Date().toISOString(),
+          topics: appState.topics,
+          collapsedStrands: appState.collapsedStrands,
+          guideOpen: appState.guideOpen
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        console.error("Failed to save state to localStorage:", err);
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const banner = document.getElementById("toastBanner");
+      const text = document.getElementById("toastText");
+      text.textContent = message;
+      banner.classList.remove("opacity-0", "translate-y-2");
+      banner.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add("opacity-0", "translate-y-2");
+        banner.classList.remove("opacity-100", "translate-y-0");
+      }, 2200);
+    }
+
+    /**
+     * Custom Confirmation Modal (Replaces native alert/confirm)
+     */
+    let confirmCallback = null;
+    function openConfirmModal({ title, message, proceedLabel = "Confirm", isDanger = true, onConfirm }) {
+      const modal = document.getElementById("confirmModal");
+      const titleEl = document.getElementById("confirmTitle");
+      const msgEl = document.getElementById("confirmMessage");
+      const proceedBtn = document.getElementById("confirmProceedBtn");
+      const iconBox = document.getElementById("confirmIconBox");
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      proceedBtn.textContent = proceedLabel;
+
+      if (isDanger) {
+        iconBox.className = "w-9 h-9 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-center shrink-0 text-red-400";
+        proceedBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 transition-colors";
+      } else {
+        iconBox.className = "w-9 h-9 rounded-lg bg-sky-500/10 border border-sky-500/30 flex items-center justify-center shrink-0 text-sky-400";
+        proceedBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition-colors";
+      }
+
+      confirmCallback = onConfirm;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById("confirmModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      confirmCallback = null;
+    }
+
+    /**
+     * Topic Actions: Logging Reviews & Toggling Completion
+     */
+    function logTopicReview(topicId, rating) {
+      const tState = getTopicState(topicId);
+      const nextDays = calculateNextInterval(tState, rating);
+      const todayStr = getTodayDateStr();
+
+      tState.rag = rating;
+      tState.completed = true;
+      tState.reviewCount = (tState.reviewCount || 0) + 1;
+      tState.interval = nextDays;
+      tState.lastRevised = todayStr;
+      tState.nextReview = addDaysToDateStr(todayStr, nextDays);
+
+      saveState();
+      renderAll();
+      showToast(`Logged ${rating.toUpperCase()} • Next review in ${nextDays}d`);
+    }
+
+    function toggleTopicCompleted(topicId) {
+      const tState = getTopicState(topicId);
+      tState.completed = !tState.completed;
+      if (tState.completed && tState.reviewCount === 0 && !tState.rag) {
+        // Default gentle initial schedule when checked manually without RAG
+        const todayStr = getTodayDateStr();
+        tState.rag = "amber";
+        tState.reviewCount = 1;
+        tState.interval = 3;
+        tState.lastRevised = todayStr;
+        tState.nextReview = addDaysToDateStr(todayStr, 3);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function updateTopicNotes(topicId, notesText) {
+      const tState = getTopicState(topicId);
+      tState.notes = notesText;
+      saveState();
+    }
+
+    /**
+     * Filtering Helpers
+     */
+    function matchesScope(topic, scopeValue) {
+      if (!scopeValue || scopeValue === "all") return true;
+      if (scopeValue === "Paper 1" || scopeValue === "Paper 2") {
+        return topic.paper === scopeValue;
+      }
+      if (scopeValue === "triple") {
+        return Boolean(topic.isTripleOnly);
+      }
+      if (scopeValue === "G1-3") return topic.grade === "G1–3";
+      if (scopeValue === "G4-5") return topic.grade === "G4–5";
+      if (scopeValue === "G6-7") return topic.grade === "G6–7";
+      if (scopeValue === "G8-9") return topic.grade === "G8–9";
+      return true;
+    }
+
+    function matchesFilters(topic) {
+      const tState = getTopicState(topic.id);
+      const { status, search, gradePaper, strand } = appState.filters;
+
+      // Strand filter
+      if (strand !== "all" && topic.strandId !== strand) return false;
+
+      // Grade / Paper filter
+      if (!matchesScope(topic, gradePaper)) return false;
+
+      // Status pill filter
+      if (status === "due" && !isTopicDue(tState)) return false;
+      if (status === "red" && tState.rag !== "red") return false;
+      if (status === "amber" && tState.rag !== "amber") return false;
+      if (status === "green" && tState.rag !== "green") return false;
+      if (status === "new" && (tState.reviewCount > 0 || tState.completed)) return false;
+
+      // Search query filter (title, keyTip, user notes, grade, strandTitle)
+      if (search.trim() !== "") {
+        const q = search.trim().toLowerCase();
+        const haystack = `${topic.title} ${topic.keyTip} ${tState.notes || ""} ${topic.grade} ${topic.strandTitle}`.toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+
+      return true;
+    }
+
+    /**
+     * Render Dashboard Metrics & Filter Pills
+     */
+    function renderDashboard() {
+      const total = ALL_TOPICS.length;
+      let completedCount = 0;
+      let dueCount = 0;
+      let redCount = 0;
+      let amberCount = 0;
+      let greenCount = 0;
+      let newCount = 0;
+      let unratedCompletedCount = 0;
+
+      ALL_TOPICS.forEach(topic => {
+        const st = getTopicState(topic.id);
+        if (st.completed) completedCount++;
+        if (isTopicDue(st)) dueCount++;
+        if (st.rag === "red") redCount++;
+        else if (st.rag === "amber") amberCount++;
+        else if (st.rag === "green") greenCount++;
+        else if (st.completed) unratedCompletedCount++;
+
+        if (st.reviewCount === 0 && !st.completed) newCount++;
+      });
+
+      const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+
+      document.getElementById("overallPercent").textContent = `${pct}%`;
+      document.getElementById("overallFraction").textContent = `${completedCount} / ${total}`;
+      document.getElementById("dueTodayCount").textContent = dueCount;
+
+      const headerDueBadge = document.getElementById("headerDueBadge");
+      if (dueCount > 0) {
+        headerDueBadge.textContent = dueCount;
+        headerDueBadge.classList.remove("hidden");
+      } else {
+        headerDueBadge.classList.add("hidden");
+      }
+
+      // Segmented RAG bar widths
+      document.getElementById("barGreen").style.width = `${(greenCount / total) * 100}%`;
+      document.getElementById("barAmber").style.width = `${(amberCount / total) * 100}%`;
+      document.getElementById("barRed").style.width = `${(redCount / total) * 100}%`;
+      document.getElementById("barUnrated").style.width = `${(unratedCompletedCount / total) * 100}%`;
+
+      document.getElementById("statGreen").textContent = greenCount;
+      document.getElementById("statAmber").textContent = amberCount;
+      document.getElementById("statRed").textContent = redCount;
+      document.getElementById("statNew").textContent = newCount;
+
+      // Live Pill Counts
+      document.getElementById("pillCountAll").textContent = total;
+      document.getElementById("pillCountDue").textContent = dueCount;
+      document.getElementById("pillCountRed").textContent = redCount;
+      document.getElementById("pillCountAmber").textContent = amberCount;
+      document.getElementById("pillCountGreen").textContent = greenCount;
+      document.getElementById("pillCountNew").textContent = newCount;
+
+      // Highlight active filter pill
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        const f = btn.getAttribute("data-filter");
+        const active = appState.filters.status === f;
+        if (active) {
+          btn.className = "filter-pill px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1.5 bg-sky-500/15 text-sky-300 border-sky-500/40";
+        } else {
+          btn.className = "filter-pill px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5 bg-[#09090b] hover:bg-zinc-900 text-zinc-400 border-[#1f222a]";
+        }
+      });
+
+      // Highlight Due Today badge if due filter is active
+      const dueBadgeBtn = document.getElementById("dueCounterBadge");
+      if (appState.filters.status === "due") {
+        dueBadgeBtn.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 border border-amber-500/40 transition-colors";
+      } else {
+        dueBadgeBtn.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#09090b] hover:bg-zinc-900 border border-[#1f222a] transition-colors";
+      }
+
+      // Update Collapse/Expand All button label
+      const allCollapsed = SYLLABUS_DATA.every(s => appState.collapsedStrands[s.strandId]);
+      document.getElementById("collapseExpandLabel").textContent = allCollapsed ? "Expand All" : "Collapse All";
+    }
+
+    /**
+     * Render Guide Visibility
+     */
+    function renderGuidePanel() {
+      const panel = document.getElementById("howToUsePanel");
+      if (appState.guideOpen) {
+        panel.classList.remove("hidden");
+      } else {
+        panel.classList.add("hidden");
+      }
+    }
+
+    /**
+     * Grade Badge Styling Helper
+     */
+    function getGradeBadgeClasses(grade) {
+      if (grade === "G8–9") return "text-purple-300 bg-purple-500/10 border-purple-500/25";
+      if (grade === "G6–7") return "text-sky-300 bg-sky-500/10 border-sky-500/25";
+      if (grade === "G4–5") return "text-teal-300 bg-teal-500/10 border-teal-500/25";
+      return "text-zinc-300 bg-zinc-800/80 border-[#2e333f]";
+    }
+
+    /**
+     * Render Strands & Topic Rows
+     */
+    function renderSyllabus() {
+      const container = document.getElementById("syllabusContainer");
+      container.innerHTML = "";
+
+      let visibleTopicsTotal = 0;
+
+      SYLLABUS_DATA.forEach(strand => {
+        const filteredTopics = strand.topics
+          .map(t => ({ ...t, strandId: strand.strandId, strandNumber: strand.strandNumber, strandTitle: strand.strandTitle }))
+          .filter(matchesFilters);
+
+        if (filteredTopics.length === 0) return;
+        visibleTopicsTotal += filteredTopics.length;
+
+        const isCollapsed = Boolean(appState.collapsedStrands[strand.strandId]);
+        const strandCompletedCount = strand.topics.filter(t => getTopicState(t.id).completed).length;
+
+        const strandCard = document.createElement("div");
+        strandCard.className = "rounded-xl bg-[#0f1115] border border-[#1f222a] overflow-hidden";
+
+        // Strand Header
+        const headerBtn = document.createElement("button");
+        headerBtn.type = "button";
+        headerBtn.className = "w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#13161c] transition-colors";
+        headerBtn.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-mono tabular-nums text-xs font-semibold px-2 py-0.5 rounded bg-[#09090b] border border-[#1f222a] text-sky-400 shrink-0">
+              ${strand.strandNumber}
+            </span>
+            <h2 class="text-sm sm:text-base font-semibold text-zinc-100 truncate">
+              ${strand.strandTitle}
+            </h2>
+            <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#09090b] border border-[#1f222a] text-zinc-400 shrink-0">
+              ${strand.paper === "Paper 1" ? "P1" : "P2"}
+            </span>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="font-mono tabular-nums text-xs text-zinc-400">
+              ${strandCompletedCount}/${strand.topics.length}
+            </span>
+            <i data-lucide="${isCollapsed ? "chevron-right" : "chevron-down"}" class="w-4 h-4 text-zinc-400"></i>
+          </div>
+        `;
+        headerBtn.addEventListener("click", () => {
+          appState.collapsedStrands[strand.strandId] = !appState.collapsedStrands[strand.strandId];
+          saveState();
+          renderAll();
+        });
+
+        strandCard.appendChild(headerBtn);
+
+        if (!isCollapsed) {
+          const listWrapper = document.createElement("div");
+          listWrapper.className = "divide-y divide-[#1f222a] border-t border-[#1f222a]";
+
+          filteredTopics.forEach(topic => {
+            const tState = getTopicState(topic.id);
+            const dueInfo = getDuePillInfo(tState);
+            const isDrawerOpen = Boolean(appState.expandedDrawers[topic.id]);
+            const hasNotes = Boolean(tState.notes && tState.notes.trim().length > 0);
+
+            const rowContainer = document.createElement("div");
+            rowContainer.id = `topic-row-${topic.id}`;
+            rowContainer.className = `transition-colors ${isDrawerOpen ? "bg-[#12151b]" : "hover:bg-[#12151b]/70"}`;
+
+            // Main Row Flex
+            const mainRow = document.createElement("div");
+            mainRow.className = "px-4 sm:px-5 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3";
+
+            // Left Side: Checkbox + Title + Badges
+            const leftDiv = document.createElement("div");
+            leftDiv.className = "flex items-start sm:items-center gap-3 min-w-0 flex-1";
+
+            // Custom Checkbox
+            const checkBtn = document.createElement("button");
+            checkBtn.type = "button";
+            checkBtn.setAttribute("aria-label", `Mark ${topic.title} as ${tState.completed ? "incomplete" : "complete"}`);
+            checkBtn.className = `mt-0.5 sm:mt-0 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+              tState.completed
+                ? "bg-emerald-500/20 border-emerald-500/60 text-emerald-300"
+                : "bg-[#09090b] border-[#2e333f] hover:border-zinc-500 text-transparent"
+            }`;
+            checkBtn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i>`;
+            checkBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              toggleTopicCompleted(topic.id);
+            });
+
+            // Title & Badges Clickable Area
+            const titleArea = document.createElement("div");
+            titleArea.className = "min-w-0 flex-1 cursor-pointer select-none";
+            titleArea.innerHTML = `
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-medium leading-snug ${tState.completed ? "text-zinc-200" : "text-zinc-100"}">
+                  ${topic.title}
+                </span>
+                ${topic.isTripleOnly ? `<span class="font-mono text-[10px] font-semibold px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 shrink-0">TRIPLE</span>` : ""}
+                <span class="font-mono text-[11px] px-1.5 py-0.2 rounded border shrink-0 ${getGradeBadgeClasses(topic.grade)}">
+                  ${topic.grade}
+                </span>
+                ${hasNotes ? `<span class="inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.2 rounded bg-zinc-800/80 text-zinc-300 border border-[#2e333f]" title="Has mistake notes"><i data-lucide="file-text" class="w-2.5 h-2.5 text-sky-400"></i>NOTE</span>` : ""}
+              </div>
+            `;
+            titleArea.addEventListener("click", () => {
+              appState.expandedDrawers[topic.id] = !appState.expandedDrawers[topic.id];
+              renderSyllabus();
+            });
+
+            leftDiv.appendChild(checkBtn);
+            leftDiv.appendChild(titleArea);
+
+            // Right Side: Review Count + Due Pill + 3 RAG Dots + Expand Chevron
+            const rightDiv = document.createElement("div");
+            rightDiv.className = "flex items-center gap-2.5 sm:gap-3 ml-8 sm:ml-0 shrink-0";
+
+            // Review count badge
+            const revSpan = document.createElement("span");
+            revSpan.className = "font-mono tabular-nums text-[11px] text-zinc-500";
+            revSpan.title = `Reviewed ${tState.reviewCount} time${tState.reviewCount === 1 ? "" : "s"}`;
+            revSpan.textContent = `${tState.reviewCount}×`;
+
+            // Due-date pill
+            const duePill = document.createElement("span");
+            duePill.className = `font-mono tabular-nums text-[11px] font-medium px-2 py-0.5 rounded border whitespace-nowrap ${dueInfo.classes}`;
+            duePill.textContent = dueInfo.label;
+
+            // 3-Dot RAG Selector
+            const ragGroup = document.createElement("div");
+            ragGroup.className = "flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#09090b] border border-[#1f222a]";
+            ragGroup.setAttribute("role", "group");
+            ragGroup.setAttribute("aria-label", "Confidence rating");
+
+            const dots = [
+              { key: "red", label: "Hard (+1d)", activeClass: "rag-red-active", baseClass: "bg-red-500/25 border-red-500/50 hover:bg-red-500/60" },
+              { key: "amber", label: "Okay", activeClass: "rag-amber-active", baseClass: "bg-amber-500/25 border-amber-500/50 hover:bg-amber-500/60" },
+              { key: "green", label: "Confident", activeClass: "rag-green-active", baseClass: "bg-emerald-500/25 border-emerald-500/50 hover:bg-emerald-500/60" }
+            ];
+
+            dots.forEach(d => {
+              const dotBtn = document.createElement("button");
+              dotBtn.type = "button";
+              const isSelected = tState.rag === d.key;
+              dotBtn.title = `Rate ${d.label}`;
+              dotBtn.setAttribute("aria-label", `Rate ${d.label}`);
+              dotBtn.className = `rag-dot w-3.5 h-3.5 rounded-full border ${isSelected ? d.activeClass : d.baseClass}`;
+              dotBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                logTopicReview(topic.id, d.key);
+              });
+              ragGroup.appendChild(dotBtn);
+            });
+
+            // Drawer Toggle Chevron
+            const expandBtn = document.createElement("button");
+            expandBtn.type = "button";
+            expandBtn.className = "p-1 rounded-md text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 transition-colors";
+            expandBtn.title = isDrawerOpen ? "Close details" : "Open examiner tip & mistake notes";
+            expandBtn.innerHTML = `<i data-lucide="${isDrawerOpen ? "chevron-up" : "chevron-down"}" class="w-4 h-4"></i>`;
+            expandBtn.addEventListener("click", () => {
+              appState.expandedDrawers[topic.id] = !appState.expandedDrawers[topic.id];
+              renderSyllabus();
+            });
+
+            rightDiv.appendChild(revSpan);
+            rightDiv.appendChild(duePill);
+            rightDiv.appendChild(ragGroup);
+            rightDiv.appendChild(expandBtn);
+
+            mainRow.appendChild(leftDiv);
+            mainRow.appendChild(rightDiv);
+            rowContainer.appendChild(mainRow);
+
+            // Expandable Inline Drawer
+            if (isDrawerOpen) {
+              const nextRed = calculateNextInterval(tState, "red");
+              const nextAmber = calculateNextInterval(tState, "amber");
+              const nextGreen = calculateNextInterval(tState, "green");
+
+              const drawer = document.createElement("div");
+              drawer.className = "animate-drawer px-4 sm:px-5 pb-4 pt-1 border-t border-[#1f222a]/70 bg-[#0b0d10] space-y-3";
+
+              drawer.innerHTML = `
+                <!-- Quick Session Log Buttons with Live Next-Day Previews -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                  <div class="text-[11px] font-medium text-zinc-400">
+                    Log active recall session:
+                    ${tState.lastRevised ? `<span class="font-mono text-zinc-500 ml-1">(Last: ${tState.lastRevised})</span>` : ""}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-rate="red" class="drawer-rate-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/30 transition-colors">
+                      <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                      <span>Hard</span>
+                      <span class="font-mono tabular-nums text-[11px] opacity-80">(+${nextRed}d)</span>
+                    </button>
+                    <button type="button" data-rate="amber" class="drawer-rate-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition-colors">
+                      <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                      <span>Okay</span>
+                      <span class="font-mono tabular-nums text-[11px] opacity-80">(+${nextAmber}d)</span>
+                    </button>
+                    <button type="button" data-rate="green" class="drawer-rate-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition-colors">
+                      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      <span>Confident</span>
+                      <span class="font-mono tabular-nums text-[11px] opacity-80">(+${nextGreen}d)</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Built-in AQA Examiner KeyTip -->
+                <div class="rounded-lg bg-[#0f1115] border border-[#1f222a] p-3 flex items-start gap-2.5">
+                  <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                  <div class="space-y-0.5">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">AQA 8463 Examiner Tip &amp; Formula Check</div>
+                    <p class="text-xs text-zinc-200 leading-relaxed">${topic.keyTip}</p>
+                  </div>
+                </div>
+
+                <!-- Personal Mistake Notes -->
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <label for="notes-${topic.id}" class="text-[11px] font-medium text-zinc-400 flex items-center gap-1.5">
+                      <i data-lucide="edit-3" class="w-3 h-3 text-sky-400"></i>
+                      <span>Personal Mistake Notes &amp; Past-Paper Traps</span>
+                    </label>
+                    <span id="saved-ind-${topic.id}" class="font-mono text-[10px] text-emerald-400 opacity-0 transition-opacity">Saved</span>
+                  </div>
+                  <textarea
+                    id="notes-${topic.id}"
+                    rows="2"
+                    placeholder="Jot down unit conversion errors, missed mark-scheme keywords, or tricky question refs..."
+                    class="w-full rounded-lg bg-[#09090b] border border-[#1f222a] focus:border-sky-500/60 focus:outline-none p-2.5 text-xs text-zinc-100 placeholder-zinc-600 leading-relaxed resize-y"
+                  >${tState.notes || ""}</textarea>
+                </div>
+              `;
+
+              // Wire drawer quick rating buttons
+              drawer.querySelectorAll(".drawer-rate-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                  const rating = btn.getAttribute("data-rate");
+                  logTopicReview(topic.id, rating);
+                });
+              });
+
+              // Wire notes auto-save
+              const textarea = drawer.querySelector(`#notes-${topic.id}`);
+              const savedInd = drawer.querySelector(`#saved-ind-${topic.id}`);
+              let noteSaveTimer = null;
+              textarea.addEventListener("input", (e) => {
+                updateTopicNotes(topic.id, e.target.value);
+                savedInd.classList.remove("opacity-0");
+                clearTimeout(noteSaveTimer);
+                noteSaveTimer = setTimeout(() => {
+                  savedInd.classList.add("opacity-0");
+                }, 1200);
+              });
+
+              rowContainer.appendChild(drawer);
+            }
+
+            listWrapper.appendChild(rowContainer);
+          });
+
+          strandCard.appendChild(listWrapper);
+        }
+
+        container.appendChild(strandCard);
+      });
+
+      if (visibleTopicsTotal === 0) {
+        container.innerHTML = `
+          <div class="rounded-xl bg-[#0f1115] border border-[#1f222a] p-8 text-center space-y-2">
+            <i data-lucide="search-x" class="w-6 h-6 text-zinc-500 mx-auto"></i>
+            <h3 class="text-sm font-semibold text-zinc-200">No matching physics topics</h3>
+            <p class="text-xs text-zinc-400">Try clearing your search query or resetting the active filter pills.</p>
+            <div class="pt-2">
+              <button id="clearAllFiltersBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition-colors">
+                Reset Filters
+              </button>
+            </div>
+          </div>
+        `;
+        const resetBtn = document.getElementById("clearAllFiltersBtn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            appState.filters = { status: "all", search: "", gradePaper: "all", strand: "all" };
+            document.getElementById("searchInput").value = "";
+            document.getElementById("clearSearchBtn").classList.add("hidden");
+            document.getElementById("gradePaperFilter").value = "all";
+            document.getElementById("strandFilter").value = "all";
+            renderAll();
+          });
+        }
+      }
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    /**
+     * Focus Queue Logic & Modal Rendering
+     */
+    function buildFocusQueueList() {
+      const { mode, scope, skippedIds } = appState.focusModal;
+      const scoped = ALL_TOPICS.filter(t => matchesScope(t, scope));
+
+      let queue = [];
+      if (mode === "due") {
+        // Prioritize overdue & due today first (most overdue first), then new/unreviewed topics
+        const dueTopics = scoped
+          .filter(t => isTopicDue(getTopicState(t.id)))
+          .sort((a, b) => {
+            const diffA = diffDaysFromToday(getTopicState(a.id).nextReview) ?? 0;
+            const diffB = diffDaysFromToday(getTopicState(b.id).nextReview) ?? 0;
+            return diffA - diffB;
+          });
+
+        const newTopics = scoped.filter(t => {
+          const st = getTopicState(t.id);
+          return !isTopicDue(st) && st.reviewCount === 0 && !st.completed;
+        });
+
+        queue = [...dueTopics, ...newTopics];
+      } else {
+        // Weakest RAG mode: Red first, then Amber, then Unrated
+        const redTopics = scoped.filter(t => getTopicState(t.id).rag === "red");
+        const amberTopics = scoped.filter(t => getTopicState(t.id).rag === "amber");
+        const unratedTopics = scoped.filter(t => !getTopicState(t.id).rag);
+        queue = [...redTopics, ...amberTopics, ...unratedTopics];
+      }
+
+      // Move skipped IDs to the back so "Next Topic" cycles cleanly
+      if (skippedIds.length > 0) {
+        const notSkipped = queue.filter(t => !skippedIds.includes(t.id));
+        const skipped = queue.filter(t => skippedIds.includes(t.id));
+        queue = [...notSkipped, ...skipped];
+      }
+
+      return queue;
+    }
+
+    function renderFocusModal() {
+      const modal = document.getElementById("focusModal");
+      if (!appState.focusModal.open) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        return;
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      // Update mode toggle button styles
+      const dueBtn = document.getElementById("focusModeDueBtn");
+      const weakBtn = document.getElementById("focusModeWeakestBtn");
+      if (appState.focusModal.mode === "due") {
+        dueBtn.className = "px-3 py-1 rounded-md text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30";
+        weakBtn.className = "px-3 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200";
+      } else {
+        weakBtn.className = "px-3 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30";
+        dueBtn.className = "px-3 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200";
+      }
+
+      const queue = buildFocusQueueList();
+      document.getElementById("focusQueueCountBadge").textContent = `${queue.length} in queue`;
+
+      const body = document.getElementById("focusModalBody");
+
+      if (queue.length === 0) {
+        body.innerHTML = `
+          <div class="py-10 text-center space-y-2.5">
+            <div class="w-10 h-10 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
+              <i data-lucide="check-circle" class="w-5 h-5"></i>
+            </div>
+            <h4 class="text-sm font-semibold text-zinc-100">Queue Clear for This Scope!</h4>
+            <p class="text-xs text-zinc-400 max-w-md mx-auto">
+              All topics in this filter are either scheduled for future dates or already rated Green. Try switching to another Grade/Paper filter or mode.
+            </p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const currentTopic = queue[0];
+      appState.focusModal.currentTopicId = currentTopic.id;
+      const tState = getTopicState(currentTopic.id);
+      const dueInfo = getDuePillInfo(tState);
+
+      const nextRed = calculateNextInterval(tState, "red");
+      const nextAmber = calculateNextInterval(tState, "amber");
+      const nextGreen = calculateNextInterval(tState, "green");
+
+      body.innerHTML = `
+        <!-- Topic Metadata Header -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-[#09090b] border border-[#1f222a] text-sky-400">
+                Strand ${currentTopic.strandNumber}: ${currentTopic.strandTitle}
+              </span>
+              <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#09090b] border border-[#1f222a] text-zinc-400">
+                ${currentTopic.paper}
+              </span>
+              <span class="font-mono text-[11px] px-1.5 py-0.5 rounded border ${getGradeBadgeClasses(currentTopic.grade)}">
+                ${currentTopic.grade}
+              </span>
+              ${currentTopic.isTripleOnly ? `<span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">TRIPLE</span>` : ""}
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="font-mono tabular-nums text-[11px] text-zinc-500">${tState.reviewCount}×</span>
+              <span class="font-mono tabular-nums text-[11px] font-medium px-2 py-0.5 rounded border ${dueInfo.classes}">
+                ${dueInfo.label}
+              </span>
+            </div>
+          </div>
+
+          <h4 class="text-lg font-semibold text-zinc-100 leading-snug">
+            ${currentTopic.title}
+          </h4>
+        </div>
+
+        <!-- Examiner KeyTip Box -->
+        <div class="rounded-lg bg-[#09090b] border border-[#1f222a] p-3.5 space-y-1.5">
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+            <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+            <span>AQA 8463 High-Yield Tip &amp; Formula</span>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">
+            ${currentTopic.keyTip}
+          </p>
+        </div>
+
+        <!-- Mistake Notes Editor inside Focus Modal -->
+        <div class="space-y-1.5">
+          <label for="focusNotesInput" class="text-[11px] font-medium text-zinc-400 flex items-center gap-1.5">
+            <i data-lucide="edit-3" class="w-3 h-3 text-sky-400"></i>
+            <span>Your Mistake Notes</span>
+          </label>
+          <textarea
+            id="focusNotesInput"
+            rows="2"
+            placeholder="Add personal reminders or equations you forgot..."
+            class="w-full rounded-lg bg-[#09090b] border border-[#1f222a] focus:border-sky-500/60 focus:outline-none p-2.5 text-xs text-zinc-100 placeholder-zinc-600"
+          >${tState.notes || ""}</textarea>
+        </div>
+
+        <!-- Quick Rating Actions -->
+        <div class="pt-2 border-t border-[#1f222a] space-y-2.5">
+          <div class="text-[11px] text-zinc-400">Rate your recall to log session &amp; advance:</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-focus-rate="red" class="focus-rate-btn py-2.5 px-3 rounded-lg text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/35 transition-colors flex flex-col items-center gap-0.5">
+              <span>Hard</span>
+              <span class="font-mono tabular-nums text-[11px] opacity-80">+${nextRed}d</span>
+            </button>
+            <button type="button" data-focus-rate="amber" class="focus-rate-btn py-2.5 px-3 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition-colors flex flex-col items-center gap-0.5">
+              <span>Okay</span>
+              <span class="font-mono tabular-nums text-[11px] opacity-80">+${nextAmber}d</span>
+            </button>
+            <button type="button" data-focus-rate="green" class="focus-rate-btn py-2.5 px-3 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition-colors flex flex-col items-center gap-0.5">
+              <span>Confident</span>
+              <span class="font-mono tabular-nums text-[11px] opacity-80">+${nextGreen}d</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Footer Navigation: Open in List & Next Topic -->
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button
+            id="focusOpenInListBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#09090b] hover:bg-zinc-900 text-zinc-300 border border-[#1f222a] transition-colors"
+          >
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <span>Open in List</span>
+          </button>
+
+          <button
+            id="focusNextTopicBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#09090b] hover:bg-zinc-900 text-zinc-200 border border-[#1f222a] transition-colors"
+          >
+            <span>Next Topic</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-zinc-400"></i>
+          </button>
+        </div>
+      `;
+
+      // Wire Focus Modal Events
+      const notesEl = document.getElementById("focusNotesInput");
+      notesEl.addEventListener("input", (e) => {
+        updateTopicNotes(currentTopic.id, e.target.value);
+      });
+
+      body.querySelectorAll(".focus-rate-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const rating = btn.getAttribute("data-focus-rate");
+          appState.focusModal.skippedIds = appState.focusModal.skippedIds.filter(id => id !== currentTopic.id);
+          logTopicReview(currentTopic.id, rating);
+          renderFocusModal();
+        });
+      });
+
+      document.getElementById("focusNextTopicBtn").addEventListener("click", () => {
+        if (!appState.focusModal.skippedIds.includes(currentTopic.id)) {
+          appState.focusModal.skippedIds.push(currentTopic.id);
+        } else {
+          // Cycle to end
+          appState.focusModal.skippedIds = appState.focusModal.skippedIds.filter(id => id !== currentTopic.id);
+          appState.focusModal.skippedIds.push(currentTopic.id);
+        }
+        renderFocusModal();
+      });
+
+      document.getElementById("focusOpenInListBtn").addEventListener("click", () => {
+        appState.focusModal.open = false;
+        renderFocusModal();
+
+        // Reset filters if needed so topic is visible
+        appState.filters.status = "all";
+        appState.filters.search = "";
+        appState.filters.gradePaper = "all";
+        appState.filters.strand = "all";
+        document.getElementById("searchInput").value = "";
+        document.getElementById("gradePaperFilter").value = "all";
+        document.getElementById("strandFilter").value = "all";
+
+        // Expand strand & topic drawer
+        appState.collapsedStrands[currentTopic.strandId] = false;
+        appState.expandedDrawers[currentTopic.id] = true;
+        saveState();
+        renderAll();
+
+        setTimeout(() => {
+          const rowEl = document.getElementById(`topic-row-${currentTopic.id}`);
+          if (rowEl) {
+            rowEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }, 60);
+      });
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    /**
+     * Master Render
+     */
+    function renderAll() {
+      renderGuidePanel();
+      renderDashboard();
+      renderSyllabus();
+    }
+
+    /**
+     * Initialize Dropdowns & Event Listeners
+     */
+    function initApp() {
+      loadState();
+
+      // Populate Strand Dropdown
+      const strandSelect = document.getElementById("strandFilter");
+      SYLLABUS_DATA.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.strandId;
+        opt.textContent = `${s.strandNumber}. ${s.strandTitle}`;
+        strandSelect.appendChild(opt);
+      });
+
+      // Guide Toggle & Dismiss
+      document.getElementById("toggleGuideBtn").addEventListener("click", () => {
+        appState.guideOpen = !appState.guideOpen;
+        saveState();
+        renderGuidePanel();
+      });
+
+      document.getElementById("dismissGuideBtn").addEventListener("click", () => {
+        appState.guideOpen = false;
+        saveState();
+        renderGuidePanel();
+      });
+
+      // Due Today Counter Badge Click
+      document.getElementById("dueCounterBadge").addEventListener("click", () => {
+        appState.filters.status = appState.filters.status === "due" ? "all" : "due";
+        renderAll();
+      });
+
+      // Filter Pills
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const filterVal = btn.getAttribute("data-filter");
+          appState.filters.status = filterVal;
+          renderAll();
+        });
+      });
+
+      // Search Input
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      searchInput.addEventListener("input", (e) => {
+        appState.filters.search = e.target.value;
+        if (appState.filters.search.length > 0) {
+          clearSearchBtn.classList.remove("hidden");
+        } else {
+          clearSearchBtn.classList.add("hidden");
+        }
+        renderSyllabus();
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        appState.filters.search = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        renderSyllabus();
+      });
+
+      // Grade / Paper Dropdown
+      document.getElementById("gradePaperFilter").addEventListener("change", (e) => {
+        appState.filters.gradePaper = e.target.value;
+        renderSyllabus();
+      });
+
+      // Strand Dropdown
+      strandSelect.addEventListener("change", (e) => {
+        appState.filters.strand = e.target.value;
+        renderSyllabus();
+      });
+
+      // Collapse / Expand All Button
+      document.getElementById("collapseExpandAllBtn").addEventListener("click", () => {
+        const allCollapsed = SYLLABUS_DATA.every(s => appState.collapsedStrands[s.strandId]);
+        const targetState = !allCollapsed;
+        SYLLABUS_DATA.forEach(s => {
+          appState.collapsedStrands[s.strandId] = targetState;
+        });
+        saveState();
+        renderAll();
+      });
+
+      // Focus Queue Modal Open / Close / Mode / Scope
+      document.getElementById("openFocusModalBtn").addEventListener("click", () => {
+        appState.focusModal.open = true;
+        appState.focusModal.skippedIds = [];
+        renderFocusModal();
+      });
+
+      document.getElementById("closeFocusModalBtn").addEventListener("click", () => {
+        appState.focusModal.open = false;
+        renderFocusModal();
+      });
+
+      document.getElementById("focusModal").addEventListener("click", (e) => {
+        if (e.target.id === "focusModal") {
+          appState.focusModal.open = false;
+          renderFocusModal();
+        }
+      });
+
+      document.getElementById("focusModeDueBtn").addEventListener("click", () => {
+        appState.focusModal.mode = "due";
+        appState.focusModal.skippedIds = [];
+        renderFocusModal();
+      });
+
+      document.getElementById("focusModeWeakestBtn").addEventListener("click", () => {
+        appState.focusModal.mode = "weakest";
+        appState.focusModal.skippedIds = [];
+        renderFocusModal();
+      });
+
+      document.getElementById("focusScopeFilter").addEventListener("change", (e) => {
+        appState.focusModal.scope = e.target.value;
+        appState.focusModal.skippedIds = [];
+        renderFocusModal();
+      });
+
+      // Export JSON
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const exportData = {
+          subject: "GCSE Triple Physics (AQA 8463)",
+          exportedAt: new Date().toISOString(),
+          storageKey: STORAGE_KEY,
+          topics: appState.topics,
+          collapsedStrands: appState.collapsedStrands,
+          guideOpen: appState.guideOpen
+        };
+        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `gcse-triple-physics-8463-${getTodayDateStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported JSON backup");
+      });
+
+      // Import JSON
+      document.getElementById("importJsonInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const parsed = JSON.parse(event.target.result);
+            if (!parsed || typeof parsed.topics !== "object") {
+              showToast("Invalid JSON backup format");
+              return;
+            }
+            openConfirmModal({
+              title: "Import Revision Backup?",
+              message: "This will replace your current GCSE Triple Physics progress, schedules, and mistake notes with the imported JSON file.",
+              proceedLabel: "Import & Replace",
+              isDanger: false,
+              onConfirm: () => {
+                appState.topics = parsed.topics || {};
+                appState.collapsedStrands = parsed.collapsedStrands || {};
+                if (typeof parsed.guideOpen === "boolean") {
+                  appState.guideOpen = parsed.guideOpen;
+                }
+                saveState();
+                renderAll();
+                showToast("Progress imported successfully");
+              }
+            });
+          } catch (err) {
+            showToast("Could not parse JSON file");
+          } finally {
+            e.target.value = "";
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Reset All Progress
+      document.getElementById("resetProgressBtn").addEventListener("click", () => {
+        openConfirmModal({
+          title: "Reset All Revision Progress?",
+          message: "All RAG ratings, review counts, spaced-repetition dates, and personal mistake notes for AQA 8463 will be permanently cleared.",
+          proceedLabel: "Reset Everything",
+          isDanger: true,
+          onConfirm: () => {
+            appState.topics = {};
+            appState.collapsedStrands = {};
+            appState.expandedDrawers = {};
+            saveState();
+            renderAll();
+            showToast("All progress reset");
+          }
+        });
+      });
+
+      // Confirm Modal Buttons
+      document.getElementById("confirmCancelBtn").addEventListener("click", closeConfirmModal);
+      document.getElementById("confirmProceedBtn").addEventListener("click", () => {
+        if (typeof confirmCallback === "function") {
+          confirmCallback();
+        }
+        closeConfirmModal();
+      });
+      document.getElementById("confirmModal").addEventListener("click", (e) => {
+        if (e.target.id === "confirmModal") closeConfirmModal();
+      });
+
+      // Keyboard Escape Handler for Modals
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (!document.getElementById("confirmModal").classList.contains("hidden")) {
+            closeConfirmModal();
+          } else if (appState.focusModal.open) {
+            appState.focusModal.open = false;
+            renderFocusModal();
+          }
+        }
+      });
+
+      renderAll();
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
