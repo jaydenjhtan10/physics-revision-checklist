@@ -133,6 +133,16 @@
       <!-- Header Actions -->
       <div class="flex items-center gap-2 shrink-0">
         <button
+          id="openEquationsModalBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#0f1115] hover:bg-[#161920] text-zinc-200 border border-[#1f222a] hover:border-[#2e333f] transition-colors"
+          title="Open AQA Physics Equations Sheet"
+        >
+          <i data-lucide="sigma" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>Equations<span class="hidden sm:inline"> Sheet</span></span>
+        </button>
+
+        <button
           id="toggleGuideBtn"
           type="button"
           class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#0f1115] hover:bg-[#161920] text-zinc-300 border border-[#1f222a] transition-colors"
@@ -442,6 +452,66 @@
 
       <!-- Modal Body -->
       <div id="focusModalBody" class="p-5 overflow-y-auto space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- AQA Physics Equations Sheet Modal -->
+  <div id="equationsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-3xl rounded-xl bg-[#0f1115] border border-[#1f222a] overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Sticky Modal Header -->
+      <div class="px-5 py-3.5 border-b border-[#1f222a] flex items-center justify-between gap-3 bg-[#09090b] shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-7 h-7 rounded-lg bg-[#0f1115] border border-[#1f222a] flex items-center justify-center text-amber-400 shrink-0">
+            <i data-lucide="sigma" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-semibold text-zinc-100 truncate">AQA Physics Equations Sheet</h3>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#0f1115] border border-[#1f222a] text-zinc-400 shrink-0">28 Equations</span>
+            </div>
+            <p class="text-[11px] text-zinc-500 truncate">Official word &amp; symbol equations • HT = Higher Tier only</p>
+          </div>
+        </div>
+
+        <button id="closeEquationsModalBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/70 transition-colors shrink-0" title="Close Equations Sheet">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Search & HT Filter Bar -->
+      <div class="px-5 py-3 border-b border-[#1f222a] bg-[#0f1115] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+        <div class="relative flex-1 min-w-[200px]">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="equationsSearchInput"
+            type="text"
+            placeholder="Filter by quantity, symbol (e.g. Ek, V=IR, momentum), or strand..."
+            class="w-full pl-8 pr-8 py-1.5 rounded-lg text-xs bg-[#09090b] border border-[#1f222a] text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-amber-500/60 transition-colors"
+          />
+          <button
+            id="clearEquationsSearchBtn"
+            type="button"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+            title="Clear equation search"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <button
+          id="toggleEquationsHtBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#09090b] hover:bg-zinc-900 text-zinc-300 border border-[#1f222a] transition-colors shrink-0"
+        >
+          <span class="font-mono text-[10px] font-bold px-1 py-0.2 rounded bg-purple-500/20 text-purple-300 border border-purple-500/35">HT</span>
+          <span>Higher Tier Only</span>
+        </button>
+      </div>
+
+      <!-- Equations Scrollable List -->
+      <div id="equationsModalBody" class="p-4 sm:p-5 overflow-y-auto space-y-5">
         <!-- Populated dynamically -->
       </div>
     </div>
@@ -989,6 +1059,300 @@
       }))
     );
 
+    /**
+     * Complete AQA Physics Equations Sheet (All 28 equations from attached PDF)
+     */
+    const EQUATIONS_DATA = [
+      {
+        strand: "Energy",
+        strandNumber: 1,
+        equations: [
+          {
+            id: "eq-1",
+            ht: false,
+            wordLeft: "kinetic energy",
+            wordRight: "0.5 × mass × (speed)²",
+            symLeft: "E<sub>k</sub>",
+            symRight: `<span class="inline-flex items-center gap-1.5"><span class="inline-flex flex-col items-center text-[10px] leading-none"><span>1</span><span class="w-full border-t border-zinc-400 my-[1px]"></span><span>2</span></span><span>m v<sup>2</sup></span></span>`,
+            searchTerms: "kinetic energy 0.5 mass speed ek 1/2 mv2"
+          },
+          {
+            id: "eq-2",
+            ht: false,
+            wordLeft: "elastic potential energy",
+            wordRight: "0.5 × spring constant × (extension)²",
+            symLeft: "E<sub>e</sub>",
+            symRight: `<span class="inline-flex items-center gap-1.5"><span class="inline-flex flex-col items-center text-[10px] leading-none"><span>1</span><span class="w-full border-t border-zinc-400 my-[1px]"></span><span>2</span></span><span>k e<sup>2</sup></span></span>`,
+            searchTerms: "elastic potential energy spring constant extension ee 1/2 ke2"
+          },
+          {
+            id: "eq-3",
+            ht: false,
+            wordLeft: "gravitational potential energy",
+            wordRight: "mass × gravitational field strength × height",
+            symLeft: "E<sub>p</sub>",
+            symRight: "m g h",
+            searchTerms: "gravitational potential energy mass field strength height ep mgh"
+          },
+          {
+            id: "eq-4",
+            ht: false,
+            wordLeft: "change in thermal energy",
+            wordRight: "mass × specific heat capacity × temperature change",
+            symLeft: "ΔE",
+            symRight: "m c Δθ",
+            searchTerms: "change in thermal energy mass specific heat capacity temperature delta e m c theta"
+          },
+          {
+            id: "eq-5",
+            ht: false,
+            wordLeft: "power",
+            wordRight: { num: "energy transferred", den: "time" },
+            symLeft: "P",
+            symRight: { num: "E", den: "t" },
+            searchTerms: "power energy transferred time p e t"
+          },
+          {
+            id: "eq-6",
+            ht: false,
+            wordLeft: "power",
+            wordRight: { num: "work done", den: "time" },
+            symLeft: "P",
+            symRight: { num: "W", den: "t" },
+            searchTerms: "power work done time p w t"
+          },
+          {
+            id: "eq-7",
+            ht: false,
+            wordLeft: "efficiency",
+            wordRight: { num: "useful output energy transfer", den: "total input energy transfer" },
+            symLeft: null,
+            symRight: null,
+            searchTerms: "efficiency useful output energy transfer total input"
+          },
+          {
+            id: "eq-8",
+            ht: false,
+            wordLeft: "efficiency",
+            wordRight: { num: "useful power output", den: "total power input" },
+            symLeft: null,
+            symRight: null,
+            searchTerms: "efficiency useful power output total power input"
+          }
+        ]
+      },
+      {
+        strand: "Electricity",
+        strandNumber: 2,
+        equations: [
+          {
+            id: "eq-9",
+            ht: false,
+            wordLeft: "charge flow",
+            wordRight: "current × time",
+            symLeft: "Q",
+            symRight: "I t",
+            searchTerms: "charge flow current time q i t coulombs"
+          },
+          {
+            id: "eq-10",
+            ht: false,
+            wordLeft: "potential difference",
+            wordRight: "current × resistance",
+            symLeft: "V",
+            symRight: "I R",
+            searchTerms: "potential difference voltage current resistance v i r ohms"
+          },
+          {
+            id: "eq-11",
+            ht: false,
+            wordLeft: "power",
+            wordRight: "potential difference × current",
+            symLeft: "P",
+            symRight: "V I",
+            searchTerms: "power potential difference current p v i"
+          },
+          {
+            id: "eq-12",
+            ht: false,
+            wordLeft: "power",
+            wordRight: "(current)² × resistance",
+            symLeft: "P",
+            symRight: "I<sup>2</sup> R",
+            searchTerms: "power current squared resistance p i2 r"
+          },
+          {
+            id: "eq-13",
+            ht: false,
+            wordLeft: "energy transferred",
+            wordRight: "power × time",
+            symLeft: "E",
+            symRight: "P t",
+            searchTerms: "energy transferred power time e p t"
+          },
+          {
+            id: "eq-14",
+            ht: false,
+            wordLeft: "energy transferred",
+            wordRight: "charge flow × potential difference",
+            symLeft: "E",
+            symRight: "Q V",
+            searchTerms: "energy transferred charge flow potential difference e q v"
+          },
+          {
+            id: "eq-15",
+            ht: true,
+            wordLeft: "potential difference across primary coil × current in primary coil",
+            wordRight: "potential difference across secondary coil × current in secondary coil",
+            symLeft: "V<sub>p</sub> I<sub>p</sub>",
+            symRight: "V<sub>s</sub> I<sub>s</sub>",
+            searchTerms: "transformer primary secondary coil potential difference current vp ip vs is ht"
+          }
+        ]
+      },
+      {
+        strand: "Particle Model of Matter",
+        strandNumber: 3,
+        equations: [
+          {
+            id: "eq-16",
+            ht: false,
+            wordLeft: "density",
+            wordRight: { num: "mass", den: "volume" },
+            symLeft: "ρ",
+            symRight: { num: "m", den: "V" },
+            searchTerms: "density mass volume rho m v"
+          },
+          {
+            id: "eq-17",
+            ht: false,
+            wordLeft: "thermal energy for a change of state",
+            wordRight: "mass × specific latent heat",
+            symLeft: "E",
+            symRight: "m L",
+            searchTerms: "thermal energy change of state mass specific latent heat e m l"
+          }
+        ]
+      },
+      {
+        strand: "Forces",
+        strandNumber: 5,
+        equations: [
+          {
+            id: "eq-18",
+            ht: false,
+            wordLeft: "weight",
+            wordRight: "mass × gravitational field strength",
+            symLeft: "W",
+            symRight: "m g",
+            searchTerms: "weight mass gravitational field strength w m g"
+          },
+          {
+            id: "eq-19",
+            ht: false,
+            wordLeft: "work done",
+            wordRight: "force × distance (along the line of action of the force)",
+            symLeft: "W",
+            symRight: "F s",
+            searchTerms: "work done force distance line of action w f s"
+          },
+          {
+            id: "eq-20",
+            ht: false,
+            wordLeft: "force",
+            wordRight: "spring constant × extension",
+            symLeft: "F",
+            symRight: "k e",
+            searchTerms: "force spring constant extension hookes law f k e"
+          },
+          {
+            id: "eq-21",
+            ht: false,
+            wordLeft: "distance travelled",
+            wordRight: "speed × time",
+            symLeft: "s",
+            symRight: "v t",
+            searchTerms: "distance travelled speed time s v t"
+          },
+          {
+            id: "eq-22",
+            ht: false,
+            wordLeft: "acceleration",
+            wordRight: { num: "change in velocity", den: "time taken" },
+            symLeft: "a",
+            symRight: { num: "Δv", den: "t" },
+            searchTerms: "acceleration change in velocity time taken a delta v t"
+          },
+          {
+            id: "eq-23",
+            ht: false,
+            wordLeft: "(final velocity)² − (initial velocity)²",
+            wordRight: "2 × acceleration × distance",
+            symLeft: "v<sup>2</sup> − u<sup>2</sup>",
+            symRight: "2 a s",
+            searchTerms: "final velocity initial velocity acceleration distance v2 u2 2as"
+          },
+          {
+            id: "eq-24",
+            ht: false,
+            wordLeft: "resultant force",
+            wordRight: "mass × acceleration",
+            symLeft: "F",
+            symRight: "m a",
+            searchTerms: "resultant force mass acceleration newtons second law f m a"
+          },
+          {
+            id: "eq-25",
+            ht: true,
+            wordLeft: "momentum",
+            wordRight: "mass × velocity",
+            symLeft: "p",
+            symRight: "m v",
+            searchTerms: "momentum mass velocity p m v ht"
+          }
+        ]
+      },
+      {
+        strand: "Waves",
+        strandNumber: 6,
+        equations: [
+          {
+            id: "eq-26",
+            ht: false,
+            wordLeft: "period",
+            wordRight: { num: "1", den: "frequency" },
+            symLeft: "T",
+            symRight: { num: "1", den: "f" },
+            searchTerms: "period time frequency t 1 f"
+          },
+          {
+            id: "eq-27",
+            ht: false,
+            wordLeft: "wave speed",
+            wordRight: "frequency × wavelength",
+            symLeft: "v",
+            symRight: "f λ",
+            searchTerms: "wave speed frequency wavelength v f lambda"
+          }
+        ]
+      },
+      {
+        strand: "Magnetism & Electromagnetism",
+        strandNumber: 7,
+        equations: [
+          {
+            id: "eq-28",
+            ht: true,
+            wordLeft: "force on a conductor (at right angles to a magnetic field) carrying a current",
+            wordRight: "magnetic flux density × current × length",
+            symLeft: "F",
+            symRight: "B I l",
+            searchTerms: "force conductor magnetic field flux density current length motor effect f b i l ht"
+          }
+        ]
+      }
+    ];
+
     const STORAGE_KEY = "gcse_triple_physics_tracker_v1";
 
     // Spaced-Repetition Ladder for Green (Confident)
@@ -1012,6 +1376,11 @@
         scope: "all",
         currentTopicId: null,
         skippedIds: []
+      },
+      equationsModal: {
+        open: false,
+        search: "",
+        htOnly: false
       }
     };
 
@@ -1698,50 +2067,24 @@
     }
 
     /**
-     * Focus Queue Logic & Modal Rendering
+     * Render AQA Equations Sheet Modal
      */
-    function buildFocusQueueList() {
-      const { mode, scope, skippedIds } = appState.focusModal;
-      const scoped = ALL_TOPICS.filter(t => matchesScope(t, scope));
-
-      let queue = [];
-      if (mode === "due") {
-        // Prioritize overdue & due today first (most overdue first), then new/unreviewed topics
-        const dueTopics = scoped
-          .filter(t => isTopicDue(getTopicState(t.id)))
-          .sort((a, b) => {
-            const diffA = diffDaysFromToday(getTopicState(a.id).nextReview) ?? 0;
-            const diffB = diffDaysFromToday(getTopicState(b.id).nextReview) ?? 0;
-            return diffA - diffB;
-          });
-
-        const newTopics = scoped.filter(t => {
-          const st = getTopicState(t.id);
-          return !isTopicDue(st) && st.reviewCount === 0 && !st.completed;
-        });
-
-        queue = [...dueTopics, ...newTopics];
-      } else {
-        // Weakest RAG mode: Red first, then Amber, then Unrated
-        const redTopics = scoped.filter(t => getTopicState(t.id).rag === "red");
-        const amberTopics = scoped.filter(t => getTopicState(t.id).rag === "amber");
-        const unratedTopics = scoped.filter(t => !getTopicState(t.id).rag);
-        queue = [...redTopics, ...amberTopics, ...unratedTopics];
+    function formatFractionHTML(side, isMono = false) {
+      if (side && typeof side === "object" && side.num && side.den) {
+        return `
+          <span class="inline-flex flex-col items-center justify-center align-middle px-1 ${isMono ? "font-mono" : ""}">
+            <span class="leading-tight pb-0.5">${side.num}</span>
+            <span class="w-full border-t ${isMono ? "border-zinc-400" : "border-zinc-500"}"></span>
+            <span class="leading-tight pt-0.5">${side.den}</span>
+          </span>
+        `;
       }
-
-      // Move skipped IDs to the back so "Next Topic" cycles cleanly
-      if (skippedIds.length > 0) {
-        const notSkipped = queue.filter(t => !skippedIds.includes(t.id));
-        const skipped = queue.filter(t => skippedIds.includes(t.id));
-        queue = [...notSkipped, ...skipped];
-      }
-
-      return queue;
+      return `<span>${side}</span>`;
     }
 
-    function renderFocusModal() {
-      const modal = document.getElementById("focusModal");
-      if (!appState.focusModal.open) {
+    function renderEquationsModal() {
+      const modal = document.getElementById("equationsModal");
+      if (!appState.equationsModal.open) {
         modal.classList.add("hidden");
         modal.classList.remove("flex");
         return;
@@ -1750,195 +2093,103 @@
       modal.classList.remove("hidden");
       modal.classList.add("flex");
 
-      // Update mode toggle button styles
-      const dueBtn = document.getElementById("focusModeDueBtn");
-      const weakBtn = document.getElementById("focusModeWeakestBtn");
-      if (appState.focusModal.mode === "due") {
-        dueBtn.className = "px-3 py-1 rounded-md text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30";
-        weakBtn.className = "px-3 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200";
+      // Style HT Only filter toggle button
+      const htBtn = document.getElementById("toggleEquationsHtBtn");
+      if (appState.equationsModal.htOnly) {
+        htBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-500/20 text-purple-200 border border-purple-500/45 transition-colors shrink-0";
       } else {
-        weakBtn.className = "px-3 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30";
-        dueBtn.className = "px-3 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200";
+        htBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#09090b] hover:bg-zinc-900 text-zinc-300 border border-[#1f222a] transition-colors shrink-0";
       }
 
-      const queue = buildFocusQueueList();
-      document.getElementById("focusQueueCountBadge").textContent = `${queue.length} in queue`;
+      const body = document.getElementById("equationsModalBody");
+      body.innerHTML = "";
 
-      const body = document.getElementById("focusModalBody");
+      const q = appState.equationsModal.search.trim().toLowerCase();
+      const htOnly = appState.equationsModal.htOnly;
+      let totalShown = 0;
 
-      if (queue.length === 0) {
-        body.innerHTML = `
-          <div class="py-10 text-center space-y-2.5">
-            <div class="w-10 h-10 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
-              <i data-lucide="check-circle" class="w-5 h-5"></i>
+      EQUATIONS_DATA.forEach(group => {
+        const matched = group.equations.filter(eq => {
+          if (htOnly && !eq.ht) return false;
+          if (q !== "") {
+            const hay = `${group.strand} ${eq.wordLeft} ${typeof eq.wordRight === "string" ? eq.wordRight : `${eq.wordRight.num} ${eq.wordRight.den}`} ${eq.searchTerms}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (matched.length === 0) return;
+        totalShown += matched.length;
+
+        const section = document.createElement("div");
+        section.className = "rounded-xl bg-[#09090b] border border-[#1f222a] overflow-hidden";
+
+        const header = document.createElement("div");
+        header.className = "px-4 py-2.5 border-b border-[#1f222a] bg-[#12151b] flex items-center justify-between gap-2";
+        header.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-[11px] font-semibold px-1.5 py-0.2 rounded bg-[#09090b] border border-[#1f222a] text-amber-400">
+              ${group.strandNumber}
+            </span>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">${group.strand}</h4>
+          </div>
+          <span class="font-mono tabular-nums text-[11px] text-zinc-500">${matched.length}</span>
+        `;
+        section.appendChild(header);
+
+        const list = document.createElement("div");
+        list.className = "divide-y divide-[#1f222a]";
+
+        matched.forEach(eq => {
+          const row = document.createElement("div");
+          row.className = "px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-[#0f1115] transition-colors";
+
+          const htBadge = eq.ht
+            ? `<span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 shrink-0" title="Higher Tier Only">HT</span>`
+            : "";
+
+          const wordHTML = `
+            <div class="flex items-start gap-2 min-w-0 flex-1">
+              ${htBadge}
+              <div class="text-xs text-zinc-300 leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                <span>${eq.wordLeft}</span>
+                <span class="text-zinc-500 font-mono">=</span>
+                ${formatFractionHTML(eq.wordRight, false)}
+              </div>
             </div>
-            <h4 class="text-sm font-semibold text-zinc-100">Queue Clear for This Scope!</h4>
-            <p class="text-xs text-zinc-400 max-w-md mx-auto">
-              All topics in this filter are either scheduled for future dates or already rated Green. Try switching to another Grade/Paper filter or mode.
-            </p>
+          `;
+
+          const symbolHTML = eq.symLeft && eq.symRight
+            ? `
+              <div class="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg bg-[#0f1115] border border-[#1f222a] font-mono tabular-nums text-xs sm:text-sm font-semibold text-amber-300 flex items-center gap-2">
+                <span>${eq.symLeft}</span>
+                <span class="text-zinc-500">=</span>
+                ${formatFractionHTML(eq.symRight, true)}
+              </div>
+            `
+            : `
+              <div class="self-start sm:self-center shrink-0 px-2.5 py-1 rounded-lg bg-[#0f1115] border border-[#1f222a] font-mono text-[11px] text-zinc-500">
+                Word formula only
+              </div>
+            `;
+
+          row.innerHTML = wordHTML + symbolHTML;
+          list.appendChild(row);
+        });
+
+        section.appendChild(list);
+        body.appendChild(section);
+      });
+
+      if (totalShown === 0) {
+        body.innerHTML = `
+          <div class="py-10 text-center space-y-2">
+            <i data-lucide="search-x" class="w-6 h-6 text-zinc-500 mx-auto"></i>
+            <h4 class="text-sm font-semibold text-zinc-200">No matching equations</h4>
+            <p class="text-xs text-zinc-400">Try clearing your search term or toggling off Higher Tier Only.</p>
           </div>
         `;
-        if (window.lucide) lucide.createIcons();
-        return;
       }
-
-      const currentTopic = queue[0];
-      appState.focusModal.currentTopicId = currentTopic.id;
-      const tState = getTopicState(currentTopic.id);
-      const dueInfo = getDuePillInfo(tState);
-
-      const nextRed = calculateNextInterval(tState, "red");
-      const nextAmber = calculateNextInterval(tState, "amber");
-      const nextGreen = calculateNextInterval(tState, "green");
-
-      body.innerHTML = `
-        <!-- Topic Metadata Header -->
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-[#09090b] border border-[#1f222a] text-sky-400">
-                Strand ${currentTopic.strandNumber}: ${currentTopic.strandTitle}
-              </span>
-              <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#09090b] border border-[#1f222a] text-zinc-400">
-                ${currentTopic.paper}
-              </span>
-              <span class="font-mono text-[11px] px-1.5 py-0.5 rounded border ${getGradeBadgeClasses(currentTopic.grade)}">
-                ${currentTopic.grade}
-              </span>
-              ${currentTopic.isTripleOnly ? `<span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">TRIPLE</span>` : ""}
-            </div>
-
-            <div class="flex items-center gap-2">
-              <span class="font-mono tabular-nums text-[11px] text-zinc-500">${tState.reviewCount}×</span>
-              <span class="font-mono tabular-nums text-[11px] font-medium px-2 py-0.5 rounded border ${dueInfo.classes}">
-                ${dueInfo.label}
-              </span>
-            </div>
-          </div>
-
-          <h4 class="text-lg font-semibold text-zinc-100 leading-snug">
-            ${currentTopic.title}
-          </h4>
-        </div>
-
-        <!-- Examiner KeyTip Box -->
-        <div class="rounded-lg bg-[#09090b] border border-[#1f222a] p-3.5 space-y-1.5">
-          <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
-            <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
-            <span>AQA 8463 High-Yield Tip &amp; Formula</span>
-          </div>
-          <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">
-            ${currentTopic.keyTip}
-          </p>
-        </div>
-
-        <!-- Mistake Notes Editor inside Focus Modal -->
-        <div class="space-y-1.5">
-          <label for="focusNotesInput" class="text-[11px] font-medium text-zinc-400 flex items-center gap-1.5">
-            <i data-lucide="edit-3" class="w-3 h-3 text-sky-400"></i>
-            <span>Your Mistake Notes</span>
-          </label>
-          <textarea
-            id="focusNotesInput"
-            rows="2"
-            placeholder="Add personal reminders or equations you forgot..."
-            class="w-full rounded-lg bg-[#09090b] border border-[#1f222a] focus:border-sky-500/60 focus:outline-none p-2.5 text-xs text-zinc-100 placeholder-zinc-600"
-          >${tState.notes || ""}</textarea>
-        </div>
-
-        <!-- Quick Rating Actions -->
-        <div class="pt-2 border-t border-[#1f222a] space-y-2.5">
-          <div class="text-[11px] text-zinc-400">Rate your recall to log session &amp; advance:</div>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" data-focus-rate="red" class="focus-rate-btn py-2.5 px-3 rounded-lg text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/35 transition-colors flex flex-col items-center gap-0.5">
-              <span>Hard</span>
-              <span class="font-mono tabular-nums text-[11px] opacity-80">+${nextRed}d</span>
-            </button>
-            <button type="button" data-focus-rate="amber" class="focus-rate-btn py-2.5 px-3 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition-colors flex flex-col items-center gap-0.5">
-              <span>Okay</span>
-              <span class="font-mono tabular-nums text-[11px] opacity-80">+${nextAmber}d</span>
-            </button>
-            <button type="button" data-focus-rate="green" class="focus-rate-btn py-2.5 px-3 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition-colors flex flex-col items-center gap-0.5">
-              <span>Confident</span>
-              <span class="font-mono tabular-nums text-[11px] opacity-80">+${nextGreen}d</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Footer Navigation: Open in List & Next Topic -->
-        <div class="pt-2 flex items-center justify-between gap-2">
-          <button
-            id="focusOpenInListBtn"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#09090b] hover:bg-zinc-900 text-zinc-300 border border-[#1f222a] transition-colors"
-          >
-            <i data-lucide="external-link" class="w-3.5 h-3.5 text-zinc-400"></i>
-            <span>Open in List</span>
-          </button>
-
-          <button
-            id="focusNextTopicBtn"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#09090b] hover:bg-zinc-900 text-zinc-200 border border-[#1f222a] transition-colors"
-          >
-            <span>Next Topic</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-zinc-400"></i>
-          </button>
-        </div>
-      `;
-
-      // Wire Focus Modal Events
-      const notesEl = document.getElementById("focusNotesInput");
-      notesEl.addEventListener("input", (e) => {
-        updateTopicNotes(currentTopic.id, e.target.value);
-      });
-
-      body.querySelectorAll(".focus-rate-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const rating = btn.getAttribute("data-focus-rate");
-          appState.focusModal.skippedIds = appState.focusModal.skippedIds.filter(id => id !== currentTopic.id);
-          logTopicReview(currentTopic.id, rating);
-          renderFocusModal();
-        });
-      });
-
-      document.getElementById("focusNextTopicBtn").addEventListener("click", () => {
-        if (!appState.focusModal.skippedIds.includes(currentTopic.id)) {
-          appState.focusModal.skippedIds.push(currentTopic.id);
-        } else {
-          // Cycle to end
-          appState.focusModal.skippedIds = appState.focusModal.skippedIds.filter(id => id !== currentTopic.id);
-          appState.focusModal.skippedIds.push(currentTopic.id);
-        }
-        renderFocusModal();
-      });
-
-      document.getElementById("focusOpenInListBtn").addEventListener("click", () => {
-        appState.focusModal.open = false;
-        renderFocusModal();
-
-        // Reset filters if needed so topic is visible
-        appState.filters.status = "all";
-        appState.filters.search = "";
-        appState.filters.gradePaper = "all";
-        appState.filters.strand = "all";
-        document.getElementById("searchInput").value = "";
-        document.getElementById("gradePaperFilter").value = "all";
-        document.getElementById("strandFilter").value = "all";
-
-        // Expand strand & topic drawer
-        appState.collapsedStrands[currentTopic.strandId] = false;
-        appState.expandedDrawers[currentTopic.id] = true;
-        saveState();
-        renderAll();
-
-        setTimeout(() => {
-          const rowEl = document.getElementById(`topic-row-${currentTopic.id}`);
-          if (rowEl) {
-            rowEl.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
-        }, 60);
-      });
 
       if (window.lucide) {
         lucide.createIcons();
@@ -2059,10 +2310,49 @@
         }
       });
 
-      document.getElementById("focusModeDueBtn").addEventListener("click", () => {
-        appState.focusModal.mode = "due";
-        appState.focusModal.skippedIds = [];
-        renderFocusModal();
+      // Equations Sheet Modal Open / Close / Search / HT Filter
+      document.getElementById("openEquationsModalBtn").addEventListener("click", () => {
+        appState.equationsModal.open = true;
+        renderEquationsModal();
+        setTimeout(() => {
+          document.getElementById("equationsSearchInput").focus();
+        }, 40);
+      });
+
+      document.getElementById("closeEquationsModalBtn").addEventListener("click", () => {
+        appState.equationsModal.open = false;
+        renderEquationsModal();
+      });
+
+      document.getElementById("equationsModal").addEventListener("click", (e) => {
+        if (e.target.id === "equationsModal") {
+          appState.equationsModal.open = false;
+          renderEquationsModal();
+        }
+      });
+
+      const eqSearchInput = document.getElementById("equationsSearchInput");
+      const clearEqSearchBtn = document.getElementById("clearEquationsSearchBtn");
+      eqSearchInput.addEventListener("input", (e) => {
+        appState.equationsModal.search = e.target.value;
+        if (appState.equationsModal.search.length > 0) {
+          clearEqSearchBtn.classList.remove("hidden");
+        } else {
+          clearEqSearchBtn.classList.add("hidden");
+        }
+        renderEquationsModal();
+      });
+
+      clearEqSearchBtn.addEventListener("click", () => {
+        appState.equationsModal.search = "";
+        eqSearchInput.value = "";
+        clearEqSearchBtn.classList.add("hidden");
+        renderEquationsModal();
+      });
+
+      document.getElementById("toggleEquationsHtBtn").addEventListener("click", () => {
+        appState.equationsModal.htOnly = !appState.equationsModal.htOnly;
+        renderEquationsModal();
       });
 
       document.getElementById("focusModeWeakestBtn").addEventListener("click", () => {
@@ -2172,6 +2462,9 @@
         if (e.key === "Escape") {
           if (!document.getElementById("confirmModal").classList.contains("hidden")) {
             closeConfirmModal();
+          } else if (appState.equationsModal.open) {
+            appState.equationsModal.open = false;
+            renderEquationsModal();
           } else if (appState.focusModal.open) {
             appState.focusModal.open = false;
             renderFocusModal();
